@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "685907620222",
+    "project_id": "bizcard-cloud-12fcc",
+    "storage_bucket": "bizcard-cloud-12fcc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685907620222:android:311a133d33c6d90944432f",
+        "android_client_info": {
+          "package_name": "com.example.bizcard_cloud"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoEIp6XJyxsDIB4DiK5IcfmoSrcnrkD_A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
