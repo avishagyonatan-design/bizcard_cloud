@@ -92,6 +92,9 @@ class _CardsListScreenState extends State<CardsListScreen> {
                 final cards = snapshot.data!.docs
                     .map((doc) => BizCard.fromDoc(doc))
                     .toList();
+                    if (cards.isEmpty) {
+  return const Center(child: Text('אין עדיין כרטיסים. צרו את הראשון!'));
+}
                 // TODO 6: how many cards? for example: '3 כרטיסים בענן'
                 final countText = '${cards.length} כרטיסים בענן';
                 return Column(
