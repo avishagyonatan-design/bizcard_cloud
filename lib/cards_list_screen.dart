@@ -40,12 +40,49 @@ class _CardsListScreenState extends State<CardsListScreen> {
       // TODO 12: delete the document of this card from CardsDb.cards,
       //          wait for Firestore, then: if (!mounted) return;
       //          and the message 'נמחק'
-      await CardsDb.cards.doc(card.id).delete();
+      final ref = CardsDb.cards.doc(card.id);
+      // Bonus 2: before deleting, keep the original createdAt,
+      // so "ביטול" puts the card back in the same place in the list.
+      final before = await ref.get();
+      final createdAt = before.data()?['createdAt'];
+      await ref.delete();
       if (!mounted) return;
-      _showMessage('נמחק');
+      // Taken now: the button may be pressed after this screen is closed.
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.clearSnackBars();
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text('נמחק'),
+          // A SnackBar with an action stays until it is closed,
+          // unless persist is false.
+          persist: false,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: 'ביטול',
+            onPressed: () => _undoDelete(messenger, card, createdAt),
+          ),
+        ),
+      );
     } on FirebaseException catch (e) {
       if (!mounted) return;
       _showMessage('Firestore: ${e.code}');
+    }
+  }
+
+  // Bonus 2: writes the deleted card back, with the SAME id (set, not add).
+  Future<void> _undoDelete(
+    ScaffoldMessengerState messenger,
+    BizCard card,
+    Object? createdAt,
+  ) async {
+    final data = card.toMap();
+    // The original time, or the server time if there was none.
+    data['createdAt'] = createdAt ?? FieldValue.serverTimestamp();
+    try {
+      await CardsDb.cards.doc(card.id).set(data);
+      messenger.showSnackBar(const SnackBar(content: Text('הכרטיס שוחזר')));
+    } on FirebaseException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Firestore: ${e.code}')));
     }
   }
 
@@ -93,8 +130,8 @@ class _CardsListScreenState extends State<CardsListScreen> {
                     .map((doc) => BizCard.fromDoc(doc))
                     .toList();
                     if (cards.isEmpty) {
-  return const Center(child: Text('אין עדיין כרטיסים. צרו את הראשון!'));
-}
+                    return const Center(child: Text('אין עדיין כרטיסים. צרו את הראשון!'));
+                   }
                 // TODO 6: how many cards? for example: '3 כרטיסים בענן'
                 final countText = '${cards.length} כרטיסים בענן';
                 return Column(
